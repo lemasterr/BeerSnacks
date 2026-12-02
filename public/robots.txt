@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /order
 
-Sitemap: https://beersnacks.pages.dev/sitemap.xml
+Sitemap: https://beerandsnacks.ee/sitemap.xml

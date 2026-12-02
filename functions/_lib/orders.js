@@ -15,7 +15,9 @@ export const isAlcohol = (p) => (p.category === 'beer' || p.category === 'cider'
   p.subcategory !== 'non_alc_cider' && !/non-alcoholic|alcohol-free|kvass/i.test(`${p.name_en || ''} ${p.type_en || ''}`);
 
 // Products sold by weight are not ordered online (the exact sum is only known at the counter).
-export const orderable = (p) => p && p.in_stock !== false && Number(p.price) > 0 && (!p.price_unit || p.price_unit === 'pcs');
+// Draft (tap) alcohol is in-store only: online sale of alcohol is allowed only in its sales packaging (PTA guidance 03.10.2023, p. 3.3).
+export const orderable = (p) => p && p.in_stock !== false && Number(p.price) > 0 && (!p.price_unit || p.price_unit === 'pcs') &&
+  !(p.price_05 && isAlcohol(p));
 
 // Draft beer has two sizes: '05' = 0.5 L (price_05), '1' = 1 L (price). Everything else: size ''.
 export function unitPrice(p, size) {

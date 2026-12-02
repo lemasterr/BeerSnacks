@@ -304,9 +304,41 @@
   }
 
   // ── Render ──
+  // Search engines: page title/description in the page language, canonical URL and language alternates.
+  // The site is one page; languages are ?lang=… (rendered by JS, which Google executes). Canonical and alternates
+  // always point to the main domain.
+  const SITE = 'https://beerandsnacks.ee';   // main domain: canonical points here from any host (pages.dev, www)
+  const SEO = {
+    ru: ['Beer&Snacks — пиво и снеки в Таллинне', 'Beer&Snacks — магазин пива, сидра и снеков в Таллинне: Õismäe tee 1a и Mahtra tn 1. Каталог с ценами и наличием, доставка Wolt и Bolt Food.'],
+    uk: ['Beer&Snacks — пиво та снеки в Таллінні', 'Beer&Snacks — магазин пива, сидру та снеків у Таллінні: Õismäe tee 1a і Mahtra tn 1. Каталог з цінами та наявністю, доставка Wolt і Bolt Food.'],
+    et: ['Beer&Snacks — õlu ja snäkid Tallinnas', 'Beer&Snacks — õlle-, siidri- ja snäkipood Tallinnas: Õismäe tee 1a ja Mahtra tn 1. Kataloog hindade ja saadavusega, kohaletoimetamine Wolt ja Bolt Food.'],
+    en: ['Beer&Snacks — beer and snacks in Tallinn', 'Beer&Snacks — beer, cider and snack shop in Tallinn: Õismäe tee 1a and Mahtra tn 1. Catalogue with prices and stock, delivery via Wolt and Bolt Food.'],
+  };
+  function headLink(rel, href, hreflang) {
+    const sel = `link[rel="${rel}"]${hreflang ? `[hreflang="${hreflang}"]` : ':not([hreflang])'}`;
+    let l = document.head.querySelector(sel);
+    if (!l) { l = document.createElement('link'); l.rel = rel; if (hreflang) l.hreflang = hreflang; document.head.appendChild(l); }
+    l.href = href;
+  }
+  function setMeta(sel, val) { const m = document.head.querySelector(sel); if (m) m.setAttribute('content', val); }
+  function renderSeo() {
+    const [title, desc] = SEO[state.lang] || SEO.ru;
+    document.title = title;
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', desc);
+    // canonical/alternates from the URL the page was opened with (only c and lang matter; search and subcategory don't)
+    const c = params.get('c'), base = SITE + '/';
+    const url = (lang) => { const q = new URLSearchParams(); if (c) q.set('c', c); if (lang) q.set('lang', lang); const s = q.toString(); return s ? `${base}?${s}` : base; };
+    headLink('canonical', url(params.get('lang') && LANGS.includes(params.get('lang')) ? params.get('lang') : ''));
+    for (const l of LANGS) headLink('alternate', url(l), l);
+    headLink('alternate', url(''), 'x-default');
+  }
+
   function renderStatic() {
     const t = tr(), u = ui();
     document.documentElement.lang = state.lang;
+    renderSeo();
     $('intro-title').textContent = u.title;
     els.search.placeholder = u.search;
     els.search.setAttribute('aria-label', u.search);

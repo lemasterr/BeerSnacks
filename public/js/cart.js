@@ -7,7 +7,7 @@
 
   const T = {
     ru: {
-      add: 'В корзину', added: 'В корзине', size: 'Объём', weight: 'Товар на развес — купить можно только в магазине.',
+      add: 'В корзину', added: 'В корзине', size: 'Объём', weight: 'Товар на развес — купить можно только в магазине.', draft: 'Разливное — купить можно только в магазине.',
       cart: 'Корзина', empty: 'Корзина пуста.', total: 'Итого', incl: 'Цены включают НДС и залог за тару.', checkout: 'Оформить заказ',
       remove: 'Убрать', back: '← Назад', store: 'Где забрать', name: 'Имя', phone: 'Телефон', email: 'Email (необязательно)',
       comment: 'Комментарий (необязательно)', pay: 'Оплата', iban: 'Перевод на счёт (IBAN) — заранее', cash: 'На кассе при получении',
@@ -23,7 +23,7 @@
       },
     },
     uk: {
-      add: 'У кошик', added: 'У кошику', size: 'Обʼєм', weight: 'Товар на вагу — купити можна лише в магазині.',
+      add: 'У кошик', added: 'У кошику', size: 'Обʼєм', weight: 'Товар на вагу — купити можна лише в магазині.', draft: 'Розливне — купити можна лише в магазині.',
       cart: 'Кошик', empty: 'Кошик порожній.', total: 'Разом', incl: 'Ціни включають ПДВ і заставу за тару.', checkout: 'Оформити замовлення',
       remove: 'Прибрати', back: '← Назад', store: 'Де забрати', name: 'Імʼя', phone: 'Телефон', email: 'Email (необовʼязково)',
       comment: 'Коментар (необовʼязково)', pay: 'Оплата', iban: 'Переказ на рахунок (IBAN) — заздалегідь', cash: 'На касі під час отримання',
@@ -39,7 +39,7 @@
       },
     },
     et: {
-      add: 'Lisa korvi', added: 'Korvis', size: 'Maht', weight: 'Kaalukaup — saab osta ainult poest.',
+      add: 'Lisa korvi', added: 'Korvis', size: 'Maht', weight: 'Kaalukaup — saab osta ainult poest.', draft: 'Vaadiõlu ja -siider — saab osta ainult poest.',
       cart: 'Ostukorv', empty: 'Ostukorv on tühi.', total: 'Kokku', incl: 'Hinnad sisaldavad käibemaksu ja pakendi panti.', checkout: 'Vormista tellimus',
       remove: 'Eemalda', back: '← Tagasi', store: 'Kust kätte saada', name: 'Nimi', phone: 'Telefon', email: 'E-post (vabatahtlik)',
       comment: 'Kommentaar (vabatahtlik)', pay: 'Makse', iban: 'Pangaülekanne (IBAN) — ette', cash: 'Kassas kättesaamisel',
@@ -55,7 +55,7 @@
       },
     },
     en: {
-      add: 'Add to cart', added: 'In cart', size: 'Size', weight: 'Sold by weight — available in store only.',
+      add: 'Add to cart', added: 'In cart', size: 'Size', weight: 'Sold by weight — available in store only.', draft: 'Draft — available in store only.',
       cart: 'Cart', empty: 'Your cart is empty.', total: 'Total', incl: 'Prices include VAT and the container deposit.', checkout: 'Checkout',
       remove: 'Remove', back: '← Back', store: 'Pick up at', name: 'Name', phone: 'Phone', email: 'Email (optional)',
       comment: 'Comment (optional)', pay: 'Payment', iban: 'Bank transfer (IBAN) — in advance', cash: 'At the till on pickup',
@@ -83,7 +83,10 @@
   const save = () => { localStorage.setItem('bs_cart', JSON.stringify(cart)); renderFab(); };
 
   const product = (id) => (BS.data.catalog || []).find(p => p.id === id);
-  const orderable = (p) => p && Number(p.price) > 0 && (!p.price_unit || p.price_unit === 'pcs');
+  // Draft (tap) alcohol is poured into a container at the counter: Estonian law allows online sale of alcohol only in its
+  // sales packaging (PTA guidance 03.10.2023, p. 3.3), so it is in-store only. Draft kvass stays orderable.
+  const draftAlcohol = (p) => !!p.price_05 && BS.isAlcohol(p);
+  const orderable = (p) => p && Number(p.price) > 0 && (!p.price_unit || p.price_unit === 'pcs') && !draftAlcohol(p);
   const unit = (p, size) => Math.round(Number(p.price_05 ? (size === '05' ? p.price_05 : p.price) : p.price) * 100);
   const settings = () => BS.data.settings || {};
   const stores = () => (settings().orders?.enabled ? (settings().stores || []).filter(s => s.pickup && s.field) : []);
@@ -115,7 +118,7 @@
     if (!box || box.dataset.id !== id) return;
     const p = product(id);
     if (!ordersOn() || !p) { box.innerHTML = ''; return; }
-    if (!orderable(p)) { box.innerHTML = `<p class="buy__note">${esc(t().weight)}</p>`; return; }
+    if (!orderable(p)) { box.innerHTML = `<p class="buy__note">${esc(draftAlcohol(p) ? t().draft : t().weight)}</p>`; return; }
     const sizes = p.price_05 ? ['05', '1'] : [''];
     box.innerHTML = `
       ${p.price_05 ? `<div class="buy__sizes" role="radiogroup" aria-label="${esc(t().size)}">${sizes.map((s, i) =>
