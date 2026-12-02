@@ -32,7 +32,7 @@
       cookie: 'Ми не використовуємо рекламні чи аналітичні cookie. Сайт зберігає у браузері лише вибрану мову та тему.', ok: 'Зрозуміло', privacy: 'Політика конфіденційності', terms: 'Умови продажу',
       warn: 'Увага! Це алкогольний напій. Алкоголь може зашкодити вашому здоров’ю.', map: 'Як нас знайти', newyear: 'З Новим роком і Різдвом!',
       title: 'Пиво та снеки у Таллінні', search: 'Пошук: пиво, кальмар, сидр…', all: 'Усі',
-      inStock: 'В наявності', outOfStock: 'Немає в наявності', openUntil: 'Відкрито до {t}', closedOpens: 'Зачинено · відкриємо о {t}',
+      inStock: 'В наявності', outOfStock: 'Немає в наявності', openUntil: 'Відкрито до {t}', closedOpens: 'Зачинено · відкриємо о {t}', stOpen: 'відкрито до {t}', stSoon: 'скоро зачиняється · до {t}', stClosed: 'зачинено · відкриється о {t}', stTomorrow: 'зачинено · відкриється завтра о {t}', stLater: 'зачинено · відкриється {d} о {t}',
       found: 'Знайдено: {n}', nothing: 'Нічого не знайшли за запитом «{q}». Спробуйте іншу назву.', empty: 'Тут поки порожньо.',
       stores: 'Магазини', contacts: 'Контакти', where: 'Є в магазинах', nowhere: 'Зараз немає в магазинах',
       age: 'Алкоголь продається особам від 18 років.', theme: 'Змінити тему', error: 'Не вдалося завантажити каталог. Оновіть сторінку.',
@@ -48,7 +48,7 @@
       cookie: 'Мы не используем рекламные и аналитические cookie. Сайт хранит в браузере только выбранный язык и тему.', ok: 'Понятно', privacy: 'Политика конфиденциальности', terms: 'Условия продажи',
       warn: 'Внимание! Это алкогольный напиток. Алкоголь может навредить вашему здоровью.', map: 'Как нас найти', newyear: 'С Новым годом и Рождеством!',
       title: 'Пиво и снеки в Таллинне', search: 'Поиск: пиво, кальмар, сидр…', all: 'Все',
-      inStock: 'В наличии', outOfStock: 'Нет в наличии', openUntil: 'Открыто до {t}', closedOpens: 'Закрыто · откроемся в {t}',
+      inStock: 'В наличии', outOfStock: 'Нет в наличии', openUntil: 'Открыто до {t}', closedOpens: 'Закрыто · откроемся в {t}', stOpen: 'открыто до {t}', stSoon: 'скоро закрывается · до {t}', stClosed: 'закрыто · откроется в {t}', stTomorrow: 'закрыто · откроется завтра в {t}', stLater: 'закрыто · откроется {d} в {t}',
       found: 'Найдено: {n}', nothing: 'Ничего не нашли по запросу «{q}». Попробуйте другое название.', empty: 'Здесь пока пусто.',
       stores: 'Магазины', contacts: 'Контакты', where: 'Есть в магазинах', nowhere: 'Сейчас нет в магазинах',
       age: 'Алкоголь продаётся лицам старше 18 лет.', theme: 'Сменить тему', error: 'Не удалось загрузить каталог. Обновите страницу.',
@@ -64,7 +64,7 @@
       cookie: 'Me ei kasuta reklaami- ega analüütikaküpsiseid. Leht salvestab brauserisse ainult valitud keele ja teema.', ok: 'Selge', privacy: 'Privaatsuspoliitika', terms: 'Müügitingimused',
       warn: 'Tähelepanu! Tegemist on alkoholiga. Alkohol võib kahjustada teie tervist.', map: 'Kuidas meid leida', newyear: 'Head uut aastat ja häid jõule!',
       title: 'Õlu ja snäkid Tallinnas', search: 'Otsi: õlu, kalmaar, siider…', all: 'Kõik',
-      inStock: 'Laos', outOfStock: 'Otsas', openUntil: 'Avatud kuni {t}', closedOpens: 'Suletud · avame {t}',
+      inStock: 'Laos', outOfStock: 'Otsas', openUntil: 'Avatud kuni {t}', closedOpens: 'Suletud · avame {t}', stOpen: 'avatud kuni {t}', stSoon: 'sulgeb varsti · kuni {t}', stClosed: 'suletud · avatakse kell {t}', stTomorrow: 'suletud · avatakse homme kell {t}', stLater: 'suletud · avatakse {d} kell {t}',
       found: 'Leitud: {n}', nothing: 'Päringule „{q}” ei leitud midagi. Proovi teist nime.', empty: 'Siin pole veel midagi.',
       stores: 'Poed', contacts: 'Kontakt', where: 'Saadaval poodides', nowhere: 'Hetkel poodides otsas',
       age: 'Alkoholi müüakse alates 18. eluaastast.', theme: 'Vaheta teemat', error: 'Kataloogi laadimine ebaõnnestus. Värskenda lehte.',
@@ -80,7 +80,7 @@
       cookie: 'We use no advertising or analytics cookies. The site only stores your chosen language and theme in your browser.', ok: 'Got it', privacy: 'Privacy policy', terms: 'Terms of sale',
       warn: 'Attention! This is an alcoholic beverage. Alcohol may harm your health.', map: 'How to find us', newyear: 'Merry Christmas and Happy New Year!',
       title: 'Beer and snacks in Tallinn', search: 'Search: beer, squid, cider…', all: 'All',
-      inStock: 'In stock', outOfStock: 'Out of stock', openUntil: 'Open until {t}', closedOpens: 'Closed · opens at {t}',
+      inStock: 'In stock', outOfStock: 'Out of stock', openUntil: 'Open until {t}', closedOpens: 'Closed · opens at {t}', stOpen: 'open until {t}', stSoon: 'closing soon · until {t}', stClosed: 'closed · opens at {t}', stTomorrow: 'closed · opens tomorrow at {t}', stLater: 'closed · opens {d} at {t}',
       found: 'Found: {n}', nothing: 'Nothing matches “{q}”. Try another name.', empty: 'Nothing here yet.',
       stores: 'Stores', contacts: 'Contact', where: 'Available at', nowhere: 'Not in stores right now',
       age: 'Alcohol is sold to persons aged 18 and over.', theme: 'Toggle theme', error: 'Could not load the catalog. Please reload the page.',
@@ -329,30 +329,35 @@
   });
   $('cookie').querySelector('button').addEventListener('click', () => { localStorage.setItem('bs_cookie_ok', '1'); $('cookie').hidden = true; });
 
+  // One line per store: open until / closing soon (< 1 h) / closed and when it opens next.
+  // Tapping a line scrolls to that store's card (map + directions) in the footer.
   function renderOpenStatus() {
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
       .formatToParts(new Date()).map(p => [p.type, p.value]));
     const day = (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday) + 6) % 7;  // 0 = Monday
     const mins = Number(parts.hour) * 60 + Number(parts.minute);
     const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-    const all = ((state.data.settings || {}).stores || []).map(st => st.hours || []);
+    const u = ui();
+    const stores = ((state.data.settings || {}).stores || []).filter(st => Array.isArray(st.hours));
     const el = $('open-status');
-    if (!all.length) { el.textContent = ''; return; }
-    // Open if any store is open now (until the latest closing); otherwise the earliest next opening.
-    const openNow = all.map(h => range(h[day])).filter(r => r && mins >= r[0] && mins < r[1]);
-    if (openNow.length) {
-      el.textContent = fmt(ui().openUntil, { t: hhmm(Math.max(...openNow.map(r => r[1]))) });
-      el.dataset.open = 'true';
-      return;
-    }
-    let next = null;
-    for (let k = 0; k < 7 && next === null; k++) {
-      const starts = all.map(h => range(h[(day + k) % 7])).filter(r => r && (k > 0 || r[0] > mins)).map(r => r[0]);
-      if (starts.length) next = Math.min(...starts);
-    }
-    el.textContent = next === null ? '' : fmt(ui().closedOpens, { t: hhmm(next) });
-    el.dataset.open = 'false';
+    el.innerHTML = stores.map((st, i) => {
+      const today = range(st.hours[day]);
+      let state_, text;
+      if (today && mins >= today[0] && mins < today[1]) {
+        state_ = today[1] - mins <= 60 ? 'soon' : 'open';
+        text = fmt(state_ === 'soon' ? u.stSoon : u.stOpen, { t: hhmm(today[1]) });
+      } else {
+        state_ = 'closed';
+        let k = today && mins < today[0] ? 0 : 1;
+        for (; k < 8 && !range(st.hours[(day + k) % 7]); k++);
+        const r = k < 8 ? range(st.hours[(day + k) % 7]) : null;
+        text = !r ? '' : fmt(k === 0 ? u.stClosed : k === 1 ? u.stTomorrow : u.stLater,
+          { t: hhmm(r[0]), d: u.days[(day + k) % 7].toLowerCase() });
+      }
+      return `<a class="intro__status" href="#foot-stores" data-open="${state_}" data-store="${i}"><strong>${esc(st.name)}</strong> ${esc(text)}</a>`;
+    }).join('');
   }
+
 
 
   function renderCats() {
