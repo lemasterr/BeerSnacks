@@ -138,7 +138,8 @@
   const isAlcohol = (p) => (p.category === 'beer' || p.category === 'cider') && !/^0([.,]0+)?\s*%/.test(String(p.abv || '')) &&
     p.subcategory !== 'non_alc_cider' && !/non-alcoholic|alcohol-free|kvass/i.test(`${p.name_en || ''} ${p.type_en || ''}`);
   const isDraft = (p) => !!p.price_05 || p.subcategory === 'draft';
-  const inSub = (p, s) => s === 'all' || (s === 'draft' ? isDraft(p) : s === 'bottled' ? !isDraft(p) : p.subcategory === s);
+  // 'bottled' = single bottles and cans: not draft, not the multi-bottle sets.
+  const inSub = (p, s) => s === 'all' || (s === 'draft' ? isDraft(p) : s === 'bottled' ? !isDraft(p) && p.subcategory !== 'sets' : p.subcategory === s);
   const price = (n, unit) => {
     const v = Number(n);
     if (!Number.isFinite(v)) return '';

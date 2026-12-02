@@ -55,7 +55,8 @@
    "bottled": "Пляшкове",
    "non_alc_beer": "Безалкогольне пиво",
    "deli": "Ковбаси та м’ясо",
-   "spreads": "Паштети та намазки"
+   "spreads": "Паштети та намазки",
+   "sets": "Набори"
   },
   "footer": {
    "about": "Beer&Snacks — магазин пива, сидру та снеків у Таллінні.",
@@ -126,7 +127,8 @@
    "bottled": "Bottled",
    "non_alc_beer": "Non-alcoholic beer",
    "deli": "Meat & sausages",
-   "spreads": "Spreads & pâtés"
+   "spreads": "Spreads & pâtés",
+   "sets": "Beer sets"
   },
   "footer": {
    "about": "Beer&Snacks — a beer, cider and snacks shop in Tallinn.",
@@ -197,7 +199,8 @@
    "bottled": "Pudeliõlu",
    "non_alc_beer": "Alkoholivaba õlu",
    "deli": "Liha ja vorstid",
-   "spreads": "Määrded ja pasteedid"
+   "spreads": "Määrded ja pasteedid",
+   "sets": "Õllekomplektid"
   },
   "footer": {
    "about": "Beer&Snacks — õlle-, siidri- ja snäkipood Tallinnas.",
@@ -266,7 +269,8 @@
    "bottled": "Бутылочное",
    "non_alc_beer": "Безалкогольное пиво",
    "deli": "Колбасы и мясо",
-   "spreads": "Паштеты и намазки"
+   "spreads": "Паштеты и намазки",
+   "sets": "Наборы"
   },
   "footer": {
    "about": "Beer&Snacks — магазин пива, сидра и снеков в Таллинне.",
