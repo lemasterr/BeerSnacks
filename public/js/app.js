@@ -158,28 +158,149 @@
   };
 
   // ── Search ──
-  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ё/g, 'е').replace(/[ʼ'’]/g, '');
-  let index = [];
+  // Runs entirely in the browser (no server calls). Every text is reduced to a Latin "skeleton"
+  // (Cyrillic transliterated, diacritics and Ukrainian letters folded), so кальмар = kalmar,
+  // приматор = Primator, õlu = olu. Query words match name/type/description tokens by exact word,
+  // prefix, substring, or with typos (1 edit for 4–6 letters, 2 for longer). Synonyms cover slang;
+  // if nothing is found, the query is retried as if typed in the wrong keyboard layout (ghbdtn → привет).
+  const TR = { а: 'a', б: 'b', в: 'v', г: 'g', ґ: 'g', д: 'd', е: 'e', є: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', і: 'i', ї: 'i',
+    й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch',
+    ш: 'sh', щ: 'sch', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+  const skel = (s) => String(s || '').toLowerCase().replace(/[ʼ'’`]/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[а-яёєіїґ]/g, c => TR[c] ?? c).replace(/w/g, 'v').replace(/y/g, 'i').replace(/j/g, 'i').replace(/x/g, 'ks')
+    .replace(/(\d),(\d)/g, '$1.$2');
+  const tokens = (s) => skel(s).split(/[^a-z0-9.]+/).map(t => t.replace(/^\.+|\.+$/g, '')).filter(Boolean);
+  const norm = (s) => tokens(s).join(' ');
+  // Slang and spelling variants → words that appear in the catalog. Keys and values in any language.
+  const SYN = Object.entries({
+    'пиво': 'пивас пивко пивчик пивасик beer olu',
+    'семечки': 'семки семочки семечка насіння',
+    'чипсы': 'чипсики чипсон чіпси crisps chips krõpsud',
+    'колбаса': 'ковбаса колбаска ковбаска сосиска',
+    'шоколад': 'шоколадка шоколадки chocolate šokolaad',
+    'конфеты': 'конфетки цукерки candy kommid',
+    'рыба': 'рыбка рибка риба fish kala',
+    'газировка': 'газик лимонад soda лимонадик',
+    'вода': 'минералка водичка water vesi',
+    'энергетик': 'энергос energy energia',
+    'безалкогольное': 'безалко безалкогольный нулевка nulevka alkoholivaba',
+    'сухарики': 'сухари грінки гренки',
+    'кальмар': 'кальмары кальмарчик squid kalmaar',
+    'сыр': 'сырок сирок cheese juust',
+    'мороженое': 'морожено морозиво пломбир ice jäätis',
+    'печенье': 'печенька печеньки печиво cookies küpsised',
+    'кофе': 'кава кофеек coffee kohv',
+    'чай': 'чаек чайок tea tee',
+  }).flatMap(([k, v]) => { const g = [k, ...v.split(' ')].map(norm); return g.map(w => [w, g]); });
+  const SYNMAP = new Map(SYN);
+
+  function editDist(a, b, max) {        // Damerau–Levenshtein (adjacent swap counts as 1), early exit above max
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+        cur.push(v); if (v < best) best = v;
+      }
+      if (best > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  // How well query word w matches token t: 4 exact, 3 prefix, 2 substring, 1 typo, 0 none.
+  function quality(w, t, fuzzy) {
+    if (t === w) return 4;
+    if (t.startsWith(w)) return 3;
+    if (w.length >= 3 && t.includes(w)) return 2;
+    if (!fuzzy || w.length < 4 || /^[\d.]+$/.test(w)) return 0;
+    // cheap pre-check: typos rarely hit both of the first two letters (a swap of them is still allowed)
+    if (t[0] !== w[0] && t[1] !== w[1] && !(t[0] === w[1] && t[1] === w[0])) return 0;
+    const k = w.length >= 7 ? 2 : 1;
+    for (const n of [w.length, w.length - 1, w.length + 1]) {
+      if (n > 0 && n <= t.length && editDist(w, t.slice(0, n), k) <= k) return 1;
+    }
+    return t.length < w.length && editDist(w, t, k) <= k ? 1 : 0;
+  }
+
+  let index = [], allTokens = [];
+  const wordCache = new Map();   // query word → Map(token → quality); reset when the catalog changes
   function buildIndex() {
-    index = state.data.catalog.map(p => ({
-      p,
-      text: norm(LANGS.flatMap(l => [p[`name_${l}`], p[`type_${l}`]]).join(' ') + ' ' + (p.volume || '')),
-    }));
+    const seen = new Set();
+    index = state.data.catalog.map(p => {
+      // field weight: name 3, type/volume 2, description 1 (descriptions: no typo matching, words of 4+ letters)
+      const f = new Map();
+      const add = (s, wt) => { for (const t of tokens(s)) { if (wt > (f.get(t) || 0)) f.set(t, wt); seen.add(t); } };
+      for (const l of LANGS) { add(p[`description_${l}`], 1); add(p[`type_${l}`], 2); add(p[`name_${l}`], 3); }
+      add(p.volume, 2);
+      for (const l of LANGS) {      // category and subcategory names, so «пиво» finds every beer
+        const t = state.data.translations[l] || {};
+        add((t.categories || {})[p.category], 2); add((t.subcategories || {})[p.subcategory], 2);
+      }
+      return { p, f };
+    });
+    allTokens = [...seen];
+    lastSearch = { q: null, res: [] }; wordCache.clear();
+  }
+
+  // Returns [{p, score}] for products matching every query word (or a synonym of it).
+  function search(raw) {
+    const words = tokens(raw);
+    if (!words.length) return [];
+    const perWord = words.map(w => {
+      if (wordCache.has(w)) return wordCache.get(w);
+      const alts = SYNMAP.get(w) || [w];
+      const m = new Map();         // token → best quality for this word
+      for (const t of allTokens) {
+        let q = 0;
+        for (const a of alts) q = Math.max(q, quality(a, t, true) - (a === w ? 0 : 0.5));
+        if (q > 0) m.set(t, q);
+      }
+      wordCache.set(w, m);
+      return m;
+    });
+    const out = [];
+    for (const x of index) {
+      let score = 0, ok = true;
+      for (const m of perWord) {
+        let best = 0;
+        for (const [t, q] of m) {
+          const wt = x.f.get(t); if (!wt) continue;
+          if (wt === 1 && (q < 3 || t.length < 4)) continue;   // descriptions: exact/prefix only
+          best = Math.max(best, q * wt);
+        }
+        if (!best) { ok = false; break; }
+        score += best;
+      }
+      if (ok) out.push({ p: x.p, score });
+    }
+    return out;
+  }
+  const LAYOUT_EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`", LAYOUT_RU = 'йцукенгшщзхъфывапролджэячсмитьбюё';
+  const swapLayout = (s) => [...s.toLowerCase()].map(c => {
+    let i = LAYOUT_EN.indexOf(c); if (i >= 0) return LAYOUT_RU[i];
+    i = LAYOUT_RU.indexOf(c); return i >= 0 ? LAYOUT_EN[i] : c;
+  }).join('');
+  let lastSearch = { q: null, res: [] };
+  function searchSmart(q) {
+    if (lastSearch.q === q) return lastSearch.res;
+    let res = search(q);
+    if (!res.length && /[a-zа-яё]/i.test(q)) res = search(swapLayout(q));
+    lastSearch = { q, res };
+    return res;
   }
 
   // ── Visible products ──
   function visible() {
-    const q = norm(state.q.trim());
-    let items;
+    const q = state.q.trim();
+    const order = (a, b) => (b.in_stock !== false) - (a.in_stock !== false) || isDraft(b) - isDraft(a) || (a.sort_order || 0) - (b.sort_order || 0);
     if (q) {
-      const words = q.split(/\s+/);
-      items = index.filter(x => words.every(w => x.text.includes(w))).map(x => x.p);
-    } else {
-      items = state.data.catalog.filter(p => p.category === state.cat && inSub(p, state.sub));
+      // in stock first, then best match, then the usual order
+      return searchSmart(q).sort((a, b) => (b.p.in_stock !== false) - (a.p.in_stock !== false) || b.score - a.score || order(a.p, b.p)).map(x => x.p);
     }
     // in stock first, then draft before bottled, then the manual order
-    return items.slice().sort((a, b) =>
-      (b.in_stock !== false) - (a.in_stock !== false) || isDraft(b) - isDraft(a) || (a.sort_order || 0) - (b.sort_order || 0));
+    return state.data.catalog.filter(p => p.category === state.cat && inSub(p, state.sub)).sort(order);
   }
 
   // ── Render ──
